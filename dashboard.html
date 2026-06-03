@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Koperasi ERP — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+<style>
+/* ── Reset & Base ─────────────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --green-50:#e8f5e9;--green-100:#c8e6c9;--green-200:#a5d6a7;--green-400:#66bb6a;
+  --green-600:#43a047;--green-700:#388e3c;--green-800:#2e7d32;--green-900:#1b5e20;
+  --teal-50:#e0f2f1;--teal-400:#26a69a;--teal-700:#00796b;
+  --amber-50:#fff8e1;--amber-400:#ffca28;--amber-700:#f57f17;
+  --red-50:#ffebee;--red-400:#ef5350;--red-700:#c62828;
+  --blue-50:#e3f2fd;--blue-400:#42a5f5;--blue-700:#1565c0;
+  --gray-50:#fafafa;--gray-100:#f5f5f5;--gray-200:#eeeeee;
+  --gray-300:#e0e0e0;--gray-400:#bdbdbd;--gray-500:#9e9e9e;
+  --gray-600:#757575;--gray-700:#616161;--gray-800:#424242;--gray-900:#212121;
+  --surface:#ffffff;--bg:#f0f4f0;
+  --text-primary:#1a2e1a;--text-secondary:#4a5e4a;--text-hint:#7a8e7a;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.06);
+  --shadow-md:0 4px 12px rgba(0,0,0,.08),0 2px 4px rgba(0,0,0,.05);
+  --shadow-lg:0 8px 24px rgba(0,0,0,.1),0 4px 8px rgba(0,0,0,.06);
+  --radius-sm:8px;--radius-md:12px;--radius-lg:16px;--radius-xl:24px;
+  --sidebar-w:260px;--topbar-h:64px;
+  --font-body:'Plus Jakarta Sans',sans-serif;
+  --font-mono:'DM Mono',monospace;
+  --transition:all .2s cubic-bezier(.4,0,.2,1);
+}
+
+body{font-family:var(--font-body);background:var(--bg);color:var(--text-primary);min-height:100vh;line-height:1.5;font-size:14px;-webkit-font-smoothing:antialiased}
+a{text-decoration:none;color:inherit}
+button{font-family:var(--font-body);cursor:pointer;border:none;background:none}
+input,select,textarea{font-family:var(--font-body)}
+
+/* ── Layout ───────────────────────────────────────────────── */
+.app-shell{display:flex;min-height:100vh}
+.sidebar{width:var(--sidebar-w);background:var(--green-800);color:#fff;display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;transition:var(--transition)}
+.main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{height:var(--topbar-h);background:var(--surface);border-bottom:1px solid var(--gray-200);display:flex;align-items:center;padding:0 24px;gap:16px;position:sticky;top:0;z-index:50;box-shadow:var(--shadow-sm)}
+.content{flex:1;padding:24px;overflow-x:hidden}
+
+/* ── Sidebar ──────────────────────────────────────────────── */
+.sidebar-header{padding:20px 16px 16px;border-bottom:1px solid rgba(255,255,255,.1)}
+.sidebar-logo{display:flex;align-items:center;gap:12px}
+.logo-icon{width:40px;height:40px;background:var(--green-400);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.logo-text{font-size:15px;font-weight:700;letter-spacing:.3px}
+.logo-sub{font-size:11px;opacity:.6;font-weight:400}
+
+.sidebar-user{padding:12px 16px;margin:8px;background:rgba(255,255,255,.08);border-radius:var(--radius-md);display:flex;align-items:center;gap:10px}
+.user-avatar{width:34px;height:34px;border-radius:50%;background:var(--green-400);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;flex-shrink:0}
+.user-name{font-size:13px;font-weight:600}
+.user-role{font-size:11px;opacity:.6;background:rgba(255,255,255,.15);padding:1px 8px;border-radius:20px;display:inline-block;margin-top:2px}
+
+.nav-section{padding:8px 8px 0;font-size:10px;font-weight:600;letter-spacing:1px;opacity:.45;text-transform:uppercase;margin-top:8px;padding-left:20px}
+.nav-item{display:flex;align-items:center;gap:12px;padding:10px 12px;margin:2px 8px;border-radius:var(--radius-md);cursor:pointer;transition:var(--transition);font-size:13.5px;font-weight:500;opacity:.8;position:relative}
+.nav-item:hover{background:rgba(255,255,255,.1);opacity:1}
+.nav-item.active{background:rgba(255,255,255,.18);opacity:1}
+.nav-item.active::before{content:'';position:absolute;left:-8px;top:50%;transform:translateY(-50%);width:4px;height:20px;background:var(--green-400);border-radius:0 4px 4px 0}
+.nav-item .material-icons-round{font-size:20px;opacity:.85}
+.nav-badge{margin-left:auto;background:var(--red-400);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px;min-width:18px;text-align:center}
+.nav-spacer{flex:1}
+.sidebar-footer{padding:12px 8px;border-top:1px solid rgba(255,255,255,.1)}
+
+/* ── Topbar ───────────────────────────────────────────────── */
+.page-title{font-size:18px;font-weight:700;color:var(--text-primary);flex:1}
+.page-breadcrumb{font-size:12px;color:var(--text-hint);margin-top:1px}
+.topbar-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
+.icon-btn{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--text-secondary);transition:var(--transition);position:relative}
+.icon-btn:hover{background:var(--gray-100)}
+.icon-btn .material-icons-round{font-size:22px}
+.notif-dot{position:absolute;top:8px;right:8px;width:8px;height:8px;background:var(--red-400);border-radius:50%;border:2px solid var(--surface)}
+.avatar-btn{width:36px;height:36px;border-radius:50%;background:var(--green-800);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;cursor:pointer}
+.date-chip{font-size:12px;color:var(--text-hint);background:var(--gray-100);padding:4px 10px;border-radius:20px;font-weight:500}
+
+/* ── KPI Cards ────────────────────────────────────────────── */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.kpi-card{background:var(--surface);border-radius:var(--radius-lg);padding:20px;box-shadow:var(--shadow-sm);border:1px solid var(--gray-200);transition:var(--transition);position:relative;overflow:hidden}
+.kpi-card:hover{box-shadow:var(--shadow-md);transform:translateY(-1px)}
+.kpi-card-accent{position:absolute;top:0;right:0;width:80px;height:80px;border-radius:0 0 0 80px;opacity:.08}
+.kpi-icon{width:44px;height:44px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;margin-bottom:14px;font-size:22px}
+.kpi-value{font-size:26px;font-weight:700;line-height:1.1;margin-bottom:4px;letter-spacing:-.5px}
+.kpi-label{font-size:12px;color:var(--text-hint);font-weight:500;text-transform:uppercase;letter-spacing:.5px}
+.kpi-change{font-size:12px;font-weight:600;margin-top:8px;display:flex;align-items:center;gap:4px}
+.kpi-change.up{color:var(--green-700)}
+.kpi-change.down{color:var(--red-400)}
+.kpi-change .material-icons-round{font-size:14px}
+
+/* Color variants */
+.kpi-green  .kpi-icon{background:var(--green-50);color:var(--green-700)}
+.kpi-green  .kpi-card-accent{background:var(--green-400)}
+.kpi-green  .kpi-value{color:var(--green-800)}
+.kpi-teal   .kpi-icon{background:var(--teal-50);color:var(--teal-700)}
+.kpi-teal   .kpi-card-accent{background:var(--teal-400)}
+.kpi-teal   .kpi-value{color:var(--teal-700)}
+.kpi-amber  .kpi-icon{background:var(--amber-50);color:var(--amber-700)}
+.kpi-amber  .kpi-card-accent{background:var(--amber-400)}
+.kpi-amber  .kpi-value{color:var(--amber-700)}
+.kpi-red    .kpi-icon{background:var(--red-50);color:var(--red-700)}
+.kpi-red    .kpi-card-accent{background:var(--red-400)}
+.kpi-red    .kpi-value{color:var(--red-700)}
+.kpi-blue   .kpi-icon{background:var(--blue-50);color:var(--blue-700)}
+.kpi-blue   .kpi-card-accent{background:var(--blue-400)}
+.kpi-blue   .kpi-value{color:var(--blue-700)}
+
+/* ── Chart Row ────────────────────────────────────────────── */
+.chart-row{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin-bottom:24px}
+.chart-card{background:var(--surface);border-radius:var(--radius-lg);padding:20px;box-shadow:var(--shadow-sm);border:1px solid var(--gray-200)}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.card-title{font-size:14px;font-weight:700;color:var(--text-primary)}
+.card-sub{font-size:12px;color:var(--text-hint);margin-top:2px}
+.chart-wrap{position:relative;height:200px}
+
+/* ── Bottom Row ───────────────────────────────────────────── */
+.bottom-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+
+/* ── Table ────────────────────────────────────────────────── */
+.data-table{width:100%;border-collapse:collapse;font-size:13px}
+.data-table th{padding:8px 12px;text-align:left;font-size:11px;font-weight:600;color:var(--text-hint);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--gray-200)}
+.data-table td{padding:10px 12px;border-bottom:1px solid var(--gray-100);color:var(--text-primary)}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tr:hover td{background:var(--gray-50)}
+
+/* ── Badges ───────────────────────────────────────────────── */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600}
+.badge-green{background:var(--green-50);color:var(--green-800)}
+.badge-amber{background:var(--amber-50);color:var(--amber-700)}
+.badge-red{background:var(--red-50);color:var(--red-700)}
+.badge-blue{background:var(--blue-50);color:var(--blue-700)}
+.badge-gray{background:var(--gray-100);color:var(--gray-700)}
+.badge::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+
+/* ── Activity Feed ────────────────────────────────────────── */
+.activity-item{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid var(--gray-100)}
+.activity-item:last-child{border-bottom:none}
+.activity-dot{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:15px}
+.activity-dot.green{background:var(--green-50);color:var(--green-700)}
+.activity-dot.amber{background:var(--amber-50);color:var(--amber-700)}
+.activity-dot.red{background:var(--red-50);color:var(--red-700)}
+.activity-dot.blue{background:var(--blue-50);color:var(--blue-700)}
+.activity-text{font-size:13px;color:var(--text-primary);font-weight:500;margin-bottom:2px}
+.activity-meta{font-size:11px;color:var(--text-hint)}
+
+/* ── FAB ──────────────────────────────────────────────────── */
+.fab{position:fixed;bottom:28px;right:28px;width:56px;height:56px;border-radius:16px;background:var(--green-700);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-lg);cursor:pointer;transition:var(--transition);z-index:200}
+.fab:hover{background:var(--green-800);transform:scale(1.05)}
+.fab .material-icons-round{font-size:24px}
+
+/* ── Loading Skeleton ─────────────────────────────────────── */
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+.skeleton{background:linear-gradient(90deg,var(--gray-100) 25%,var(--gray-200) 50%,var(--gray-100) 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:var(--radius-sm)}
+
+/* ── Responsive ───────────────────────────────────────────── */
+@media(max-width:1100px){.kpi-grid{grid-template-columns:repeat(2,1fr)}.chart-row{grid-template-columns:1fr}}
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}
+  .main{margin-left:0}.bottom-row{grid-template-columns:1fr}.kpi-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:480px){.kpi-grid{grid-template-columns:1fr}}
+
+/* ── Animations ───────────────────────────────────────────── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.kpi-card{animation:fadeUp .4s ease both}
+.kpi-card:nth-child(1){animation-delay:.05s}
+.kpi-card:nth-child(2){animation-delay:.1s}
+.kpi-card:nth-child(3){animation-delay:.15s}
+.kpi-card:nth-child(4){animation-delay:.2s}
+.kpi-card:nth-child(5){animation-delay:.25s}
+.kpi-card:nth-child(6){animation-delay:.3s}
+.kpi-card:nth-child(7){animation-delay:.35s}
+.kpi-card:nth-child(8){animation-delay:.4s}
+.chart-card{animation:fadeUp .4s .3s ease both}
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- ── Sidebar ───────────────────────────────────── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <div class="logo-icon">🌾</div>
+        <div>
+          <div class="logo-text">KoperasiERP</div>
+          <div class="logo-sub">Management System</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-user">
+      <div class="user-avatar">AS</div>
+      <div>
+        <div class="user-name">Ahmad Santoso</div>
+        <div class="user-role">Admin</div>
+      </div>
+    </div>
+
+    <div class="nav-section">Utama</div>
+    <div class="nav-item active" onclick="setPage('dashboard')">
+      <span class="material-icons-round">dashboard</span>
+      <span>Dashboard</span>
+    </div>
+
+    <div class="nav-section">Manajemen</div>
+    <div class="nav-item" onclick="setPage('members')">
+      <span class="material-icons-round">group</span>
+      <span>Anggota</span>
+    </div>
+    <div class="nav-item" onclick="setPage('savings')">
+      <span class="material-icons-round">savings</span>
+      <span>Simpanan</span>
+    </div>
+    <div class="nav-item" onclick="setPage('loans')">
+      <span class="material-icons-round">account_balance</span>
+      <span>Pinjaman</span>
+      <span class="nav-badge" id="badge-loans">3</span>
+    </div>
+    <div class="nav-item" onclick="setPage('installments')">
+      <span class="material-icons-round">receipt_long</span>
+      <span>Angsuran</span>
+      <span class="nav-badge" id="badge-overdue" style="background:var(--amber-700)">5</span>
+    </div>
+
+    <div class="nav-section">Keuangan</div>
+    <div class="nav-item" onclick="setPage('cash')">
+      <span class="material-icons-round">point_of_sale</span>
+      <span>Kas</span>
+    </div>
+    <div class="nav-item" onclick="setPage('accounting')">
+      <span class="material-icons-round">menu_book</span>
+      <span>Akuntansi</span>
+    </div>
+    <div class="nav-item" onclick="setPage('shu')">
+      <span class="material-icons-round">pie_chart</span>
+      <span>SHU</span>
+    </div>
+
+    <div class="nav-section">Laporan</div>
+    <div class="nav-item" onclick="setPage('reports')">
+      <span class="material-icons-round">bar_chart</span>
+      <span>Laporan</span>
+    </div>
+    <div class="nav-item" onclick="setPage('audit')">
+      <span class="material-icons-round">manage_search</span>
+      <span>Audit Log</span>
+    </div>
+
+    <div class="nav-spacer"></div>
+    <div class="sidebar-footer">
+      <div class="nav-item" onclick="setPage('settings')">
+        <span class="material-icons-round">settings</span>
+        <span>Pengaturan</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── Main Content ───────────────────────────────── -->
+  <div class="main">
+
+    <!-- Topbar -->
+    <header class="topbar">
+      <button class="icon-btn" onclick="toggleSidebar()" id="menu-btn">
+        <span class="material-icons-round">menu</span>
+      </button>
+      <div>
+        <div class="page-title" id="page-title">Dashboard</div>
+        <div class="page-breadcrumb" id="page-breadcrumb">Beranda / Dashboard</div>
+      </div>
+      <div class="topbar-actions">
+        <span class="date-chip" id="date-chip"></span>
+        <button class="icon-btn" title="Cari">
+          <span class="material-icons-round">search</span>
+        </button>
+        <button class="icon-btn" title="Notifikasi">
+          <span class="material-icons-round">notifications</span>
+          <span class="notif-dot"></span>
+        </button>
+        <button class="icon-btn" title="Mode Gelap" onclick="toggleDark()">
+          <span class="material-icons-round" id="dark-icon">dark_mode</span>
+        </button>
+        <div class="avatar-btn">AS</div>
+      </div>
+    </header>
+
+    <!-- Dashboard Content -->
+    <main class="content" id="main-content">
+
+      <!-- KPI Cards Row 1 -->
+      <div class="kpi-grid" id="kpi-grid">
+        <div class="kpi-card kpi-green">
+          <div class="kpi-card-accent"></div>
+          <div class="kpi-icon"><span class="material-icons-round">group</span></div>
+          <div class="kpi-value" id="kpi-members">—</div>
+          <div class="kpi-label">Total Anggota Aktif</div>
+          <div class="kpi-change up" id="kpi-members-change"><span class="material-icons-round">arrow_upward</span>+12 bulan ini</div>
+        </div>
+        <div class="kpi-card kpi-teal">
+          <div class="kpi-card-accent"></div>
+          <div class="kpi-icon"><span class="material-icons-round">savings</span></div>
+          <div class="kpi-value" id="kpi-savings">—</div>
+          <div class="kpi-label">Total Simpanan</div>
+          <div class="kpi-change up"><span class="material-icons-round">arrow_upward</span>+8.2% YoY</div>
+        </div>
+        <div class="kpi-card kpi-amber">
+          <div class="kpi-card-accent"></div>
+          <div class="kpi-icon"><span class="material-icons-round">account_balance</span></div>
+          <div class="kpi-value" id="kpi-loans">—</div>
+          <div class="kpi-label">Pinjaman Aktif</div>
+          <div class="kpi-change up"><span class="material-icons-round">arrow_upward</span>+5 dari bulan lalu</div>
+        </div>
+        <div class="kpi-card kpi-blue">
+          <div class="kpi-card-accent"></div>
+          <div class="kpi-icon"><span class="material-icons-round">point_of_sale</span></div>
+          <div class="kpi-value" id="kpi-cash">—</div>
+          <div class="kpi-label">Posisi Kas</div>
+          <div class="kpi-change up"><span class="material-icons-round">arrow_upward</span>Saldo tersedia</div>
+        </div>
+        <div class="kpi-card kpi-green">
+          <div class="kpi-card-accent"></div>
+          <div class="kpi-icon"><span class="material-icons-round">trending_up</span></div>
+          <div class="kpi-value" id="kpi-revenue">—</div>
+          <div class="kpi-label">Pendapatan Bulan Ini</div>
+          <div class="kpi-change up"><span class="material-icons-round">arrow_upward</span>+3.1% vs bulan lalu</div>
+        </div>
+        <div class="kpi-card kpi-red">
+          <div class="kpi-card-accent"></div>
+          <div class="kpi-icon"><span class="material-icons-round">trending_down</span></div>
+          <div class="kpi-value" id="kpi-expenses">—</div>
+          <div class="kpi-label">Pengeluaran Bulan Ini</div>
+          <div class="kpi-change down"><span class="material-icons-round">arrow_downward</span>-1.4% vs bulan lalu</div>
+        </div>
+        <div class="kpi-card kpi-amber">
+          <div class="kpi-card-accent"></div>
+          <div class="kpi-icon"><span class="material-icons-round">currency_exchange</span></div>
+          <div class="kpi-value" id="kpi-outstanding">—</div>
+          <div class="kpi-label">Outstanding Pembiayaan</div>
+          <div class="kpi-change down"><span class="material-icons-round">arrow_downward</span>-2 dilunasi bulan ini</div>
+        </div>
+        <div class="kpi-card kpi-red">
+          <div class="kpi-card-accent"></div>
+          <div class="kpi-icon"><span class="material-icons-round">warning</span></div>
+          <div class="kpi-value" id="kpi-overdue" style="font-size:28px">—</div>
+          <div class="kpi-label">Angsuran Terlambat</div>
+          <div class="kpi-change down"><span class="material-icons-round">arrow_upward</span>Perlu tindak lanjut</div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="chart-row">
+        <div class="chart-card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Tren Simpanan & Cashflow</div>
+              <div class="card-sub">6 bulan terakhir</div>
+            </div>
+            <select style="font-size:12px;border:1px solid var(--gray-200);border-radius:6px;padding:4px 8px;color:var(--text-secondary);background:var(--surface)">
+              <option>6 Bulan</option>
+              <option>12 Bulan</option>
+              <option>YTD</option>
+            </select>
+          </div>
+          <div class="chart-wrap"><canvas id="chart-cashflow"></canvas></div>
+        </div>
+
+        <div class="chart-card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Distribusi Pinjaman</div>
+              <div class="card-sub">Berdasarkan jenis akad</div>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="chart-loans"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Bottom Row -->
+      <div class="bottom-row">
+        <!-- Recent Loans Table -->
+        <div class="chart-card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Pengajuan Pinjaman Terbaru</div>
+              <div class="card-sub">Menunggu persetujuan</div>
+            </div>
+            <button onclick="setPage('loans')" style="font-size:12px;color:var(--green-700);font-weight:600;background:var(--green-50);padding:4px 12px;border-radius:20px">
+              Lihat Semua
+            </button>
+          </div>
+          <table class="data-table" id="table-loans">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Anggota</th>
+                <th>Nominal</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="loans-tbody">
+              <tr><td colspan="5" style="text-align:center;color:var(--text-hint);padding:20px">
+                <div class="skeleton" style="height:14px;width:60%;margin:0 auto"></div>
+              </td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Activity Feed -->
+        <div class="chart-card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Aktivitas Terkini</div>
+              <div class="card-sub">Real-time audit trail</div>
+            </div>
+            <button onclick="setPage('audit')" style="font-size:12px;color:var(--green-700);font-weight:600;background:var(--green-50);padding:4px 12px;border-radius:20px">
+              Lihat Log
+            </button>
+          </div>
+          <div id="activity-feed">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+    </main><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app-shell -->
+
+<!-- FAB -->
+<button class="fab" title="Aksi Cepat" onclick="quickAction()">
+  <span class="material-icons-round">add</span>
+</button>
+
+<!-- Chart.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+// ── State ───────────────────────────────────────────────────
+const state = {
+  currentPage: 'dashboard',
+  dark: false,
+  kpis: null,
+};
+
+// ── Init ────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  updateDateChip();
+  setInterval(updateDateChip, 60000);
+  loadDashboard();
+});
+
+function updateDateChip() {
+  const now = new Date();
+  document.getElementById('date-chip').textContent = now.toLocaleDateString('id-ID', {
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+  });
+}
+
+// ── Load Dashboard Data ─────────────────────────────────────
+async function loadDashboard() {
+  // Use realistic demo data (replace with google.script.run calls in GAS)
+  const kpis = {
+    totalMembers:        342,
+    totalSavings:        487_250_000,
+    activeLoans:         58,
+    cashPosition:        124_780_000,
+    monthlyRevenue:      32_500_000,
+    monthlyExpenses:     18_200_000,
+    outstandingFinancing:286_400_000,
+    overdueInstallments: 7,
+  };
+  renderKPIs(kpis);
+  renderCharts();
+  renderRecentLoans();
+  renderActivityFeed();
+}
+
+// ── Render KPIs ─────────────────────────────────────────────
+function renderKPIs(kpis) {
+  const fmt = (n) => new Intl.NumberFormat('id-ID', {
+    style: 'currency', currency: 'IDR', notation: 'compact',
+    maximumFractionDigits: 1,
+  }).format(n);
+
+  document.getElementById('kpi-members').textContent    = kpis.totalMembers.toLocaleString();
+  document.getElementById('kpi-savings').textContent    = fmt(kpis.totalSavings);
+  document.getElementById('kpi-loans').textContent      = kpis.activeLoans;
+  document.getElementById('kpi-cash').textContent       = fmt(kpis.cashPosition);
+  document.getElementById('kpi-revenue').textContent    = fmt(kpis.monthlyRevenue);
+  document.getElementById('kpi-expenses').textContent   = fmt(kpis.monthlyExpenses);
+  document.getElementById('kpi-outstanding').textContent= fmt(kpis.outstandingFinancing);
+  document.getElementById('kpi-overdue').textContent    = kpis.overdueInstallments;
+
+  document.getElementById('badge-loans').textContent   = '3';
+  document.getElementById('badge-overdue').textContent = kpis.overdueInstallments;
+}
+
+// ── Render Charts ───────────────────────────────────────────
+function renderCharts() {
+  const green  = '#43a047';
+  const teal   = '#26a69a';
+  const amber  = '#ffca28';
+  const red    = '#ef5350';
+  const blue   = '#42a5f5';
+  const labels = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun'];
+
+  // Cashflow & Savings combo chart
+  const ctxCash = document.getElementById('chart-cashflow');
+  new Chart(ctxCash, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: 'Pendapatan',
+          data: [28500000, 30200000, 27800000, 31400000, 29600000, 32500000],
+          backgroundColor: 'rgba(67,160,71,.75)',
+          borderRadius: 6,
+          barPercentage: .55,
+        },
+        {
+          label: 'Pengeluaran',
+          data: [18100000, 19000000, 17400000, 20200000, 18900000, 18200000],
+          backgroundColor: 'rgba(239,83,80,.65)',
+          borderRadius: 6,
+          barPercentage: .55,
+        },
+        {
+          label: 'Simpanan',
+          type: 'line',
+          data: [420000000, 435000000, 448000000, 461000000, 475000000, 487250000],
+          borderColor: blue,
+          backgroundColor: 'transparent',
+          borderWidth: 2,
+          pointRadius: 3,
+          pointBackgroundColor: blue,
+          tension: .4,
+          yAxisID: 'y2',
+        },
+      ],
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { position: 'top', labels: { font: { family: "'Plus Jakarta Sans'" }, boxWidth: 10, padding: 14 } },
+        tooltip: { callbacks: { label: ctx => ' ' + fmtIDR(ctx.parsed.y) } },
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { family: "'Plus Jakarta Sans'", size: 11 } } },
+        y: { position: 'left', grid: { color: '#f0f0f0' }, ticks: { callback: v => fmtCompact(v), font: { size: 10 } } },
+        y2: { position: 'right', grid: { display: false }, ticks: { callback: v => fmtCompact(v), font: { size: 10 } } },
+      },
+    },
+  });
+
+  // Loan distribution doughnut
+  const ctxLoans = document.getElementById('chart-loans');
+  new Chart(ctxLoans, {
+    type: 'doughnut',
+    data: {
+      labels: ['Murabahah', 'Mudharabah', 'Musyarakah', 'Ijarah', 'Qardh'],
+      datasets: [{
+        data: [42, 24, 18, 10, 6],
+        backgroundColor: [green, teal, amber, blue, '#9e9e9e'],
+        borderWidth: 0,
+        hoverOffset: 8,
+      }],
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      cutout: '62%',
+      plugins: {
+        legend: {
+          position: 'right',
+          labels: { font: { family: "'Plus Jakarta Sans'", size: 12 }, padding: 12, boxWidth: 10 },
+        },
+        tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${ctx.parsed}%` } },
+      },
+    },
+  });
+}
+
+// ── Render Recent Loans ─────────────────────────────────────
+function renderRecentLoans() {
+  const loans = [
+    { id: 'PIN-K3A2F', anggota: 'Budi Santoso',   nominal: 15000000, status: 'Pending' },
+    { id: 'PIN-J9D1E', anggota: 'Sri Wahyuni',    nominal: 25000000, status: 'Approved' },
+    { id: 'PIN-M7B4G', anggota: 'Hendra Wijaya',  nominal: 10000000, status: 'Pending' },
+    { id: 'PIN-N2C8H', anggota: 'Dewi Rahayu',    nominal: 20000000, status: 'Active' },
+    { id: 'PIN-P5E6I', anggota: 'Agus Setiawan',  nominal: 8000000,  status: 'Pending' },
+  ];
+
+  const statusBadge = (s) => {
+    const map = { Pending: 'badge-amber', Approved: 'badge-blue', Active: 'badge-green', Settled: 'badge-gray', Rejected: 'badge-red' };
+    return `<span class="badge ${map[s] || 'badge-gray'}">${s}</span>`;
+  };
+
+  const tbody = document.getElementById('loans-tbody');
+  tbody.innerHTML = loans.map(l => `
+    <tr>
+      <td style="font-family:var(--font-mono);font-size:12px;color:var(--text-hint)">${l.id}</td>
+      <td style="font-weight:500">${l.anggota}</td>
+      <td>${fmtIDR(l.nominal)}</td>
+      <td>${statusBadge(l.status)}</td>
+      <td>
+        <button onclick="viewLoan('${l.id}')" style="padding:3px 8px;font-size:11px;border:1px solid var(--gray-200);border-radius:6px;color:var(--green-700);background:var(--green-50);font-weight:600">
+          Detail
+        </button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+// ── Render Activity Feed ────────────────────────────────────
+function renderActivityFeed() {
+  const activities = [
+    { icon: 'person_add',        color: 'green', text: 'Anggota baru didaftarkan',             meta: 'Ahmad Santoso · 2 menit lalu' },
+    { icon: 'account_balance',   color: 'amber', text: 'Pengajuan pinjaman Rp 15jt masuk',    meta: 'Budi Santoso · 18 menit lalu' },
+    { icon: 'check_circle',      color: 'green', text: 'Angsuran bulan Juni dilunasi',         meta: 'Sri Wahyuni · 45 menit lalu' },
+    { icon: 'warning',           color: 'red',   text: 'Angsuran jatuh tempo terdeteksi',      meta: 'PIN-A2D4 · 1 jam lalu' },
+    { icon: 'savings',           color: 'blue',  text: 'Setoran simpanan wajib diterima',      meta: 'Cashier · 2 jam lalu' },
+    { icon: 'approval',          color: 'green', text: 'Pinjaman PIN-J9D1E disetujui',         meta: 'Manager · 3 jam lalu' },
+  ];
+
+  document.getElementById('activity-feed').innerHTML = activities.map(a => `
+    <div class="activity-item">
+      <div class="activity-dot ${a.color}">
+        <span class="material-icons-round" style="font-size:16px">${a.icon}</span>
+      </div>
+      <div>
+        <div class="activity-text">${a.text}</div>
+        <div class="activity-meta">${a.meta}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── Utility: Formatters ─────────────────────────────────────
+function fmtIDR(n) {
+  return new Intl.NumberFormat('id-ID', {
+    style: 'currency', currency: 'IDR', maximumFractionDigits: 0,
+  }).format(n);
+}
+function fmtCompact(n) {
+  if (n >= 1e9) return 'Rp' + (n / 1e9).toFixed(1) + 'M';
+  if (n >= 1e6) return 'Rp' + (n / 1e6).toFixed(0) + 'jt';
+  if (n >= 1e3) return (n / 1e3).toFixed(0) + 'rb';
+  return n;
+}
+
+// ── Navigation ──────────────────────────────────────────────
+function setPage(page) {
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  const titles = {
+    dashboard: 'Dashboard', members: 'Anggota', savings: 'Simpanan',
+    loans: 'Pinjaman', installments: 'Angsuran', cash: 'Kas',
+    accounting: 'Akuntansi', shu: 'SHU', reports: 'Laporan', audit: 'Audit Log',
+    settings: 'Pengaturan',
+  };
+  document.getElementById('page-title').textContent = titles[page] || page;
+  document.getElementById('page-breadcrumb').textContent = 'Beranda / ' + (titles[page] || page);
+  // In production: this triggers google.script.run / fetch to load the page
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+function toggleDark() {
+  state.dark = !state.dark;
+  document.documentElement.style.setProperty('--bg',        state.dark ? '#121a12' : '#f0f4f0');
+  document.documentElement.style.setProperty('--surface',   state.dark ? '#1e2a1e' : '#ffffff');
+  document.documentElement.style.setProperty('--text-primary',  state.dark ? '#e8f5e9' : '#1a2e1a');
+  document.documentElement.style.setProperty('--text-secondary',state.dark ? '#a5d6a7' : '#4a5e4a');
+  document.documentElement.style.setProperty('--gray-100',  state.dark ? '#2a352a' : '#f5f5f5');
+  document.documentElement.style.setProperty('--gray-200',  state.dark ? '#3a453a' : '#eeeeee');
+  document.getElementById('dark-icon').textContent = state.dark ? 'light_mode' : 'dark_mode';
+}
+
+function quickAction() {
+  alert('Aksi Cepat:\n1. Tambah Anggota\n2. Setor Simpanan\n3. Bayar Angsuran\n4. Input Kas');
+}
+
+function viewLoan(id) {
+  alert('Detail pinjaman: ' + id);
+}
+
+// ── GAS Integration Hook ─────────────────────────────────────
+// Replace demo data with live calls:
+//
+// function callGAS(action, data = {}) {
+//   return new Promise((res, rej) => {
+//     google.script.run
+//       .withSuccessHandler(r => r.success ? res(r.data) : rej(new Error(r.error)))
+//       .withFailureHandler(rej)
+//       .processRequest(JSON.stringify({ action, data }));
+//   });
+// }
+</script>
+</body>
+</html>
